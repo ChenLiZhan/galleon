@@ -70,9 +70,9 @@
 - `docker-compose.yml` uses `image: ghcr.io/chenlizhan/galleon:latest` — image 由 GitHub Actions 建置推到 GHCR
 - `docker-compose.yml` uses `env_file: .env` to load secrets — `.env` stays on the VM, never in CI/CD
 - Container name `galleon` is used as DNS hostname by gateway Caddy — do NOT rename without updating `gateway/Caddyfile`
-- 只有兩條路由：`GET /health` 與 `POST /callback`（`src/index.ts`）。**`GET /` 回 404 是正常的**，不是服務掛掉 —— 判斷死活一律用 `/health`（compose healthcheck 與 Caddy upstream 都打它）。拿根路徑當存活訊號會得到假警報或假安心，這條教訓已寫進 `leeLab/RUNBOOK.md` 的新增服務 checklist
+- 只有兩條路由：`GET /health` 與 `POST /callback`（`src/index.ts`）。**`GET /` 回 404 是正常的**，不是服務掛掉 —— 判斷死活一律用 `/health`（compose healthcheck 與 Caddy upstream 都打它）。拿根路徑當存活訊號會得到假警報或假安心，這條教訓已寫進 `leeLab/CHECKLISTS/new-service.md`
 - `web` network 是 `external: true` —— **由 `gateway` repo 的 compose 建立**（`name: web, driver: bridge`）。gateway 沒起，galleon `docker compose up` 會直接死在 `network web not found`，而那個錯誤訊息不會告訴你該先起誰
-- CI/CD (`.github/workflows/deploy.yml`): lint → build + push Docker image to GHCR → SSH to VM for `docker compose pull` + `docker compose up -d`
+- CI/CD (`.github/workflows/deploy.yml`): lint → build + push Docker image to GHCR → SSH to VM for `git pull` + `docker compose pull` + `docker compose up -d`
 - GitHub Actions Secrets needed: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` (GHCR auth uses built-in `GITHUB_TOKEN`, no extra secret needed)
 - VM 首次部署需要先登入 GHCR: `echo <PAT> | docker login ghcr.io -u <username> --password-stdin`
 - CI/CD 只 build `linux/arm64`（VM 是 Oracle Cloud Ampere ARM）。原本 QEMU 模擬 amd64 會在 pnpm install 階段 SIGILL 卡死，所以拿掉了。若換 x86 VM 需改 `.github/workflows/deploy.yml` 的 `platforms`
