@@ -186,9 +186,11 @@ docker compose pull && docker compose up -d
 | `galleon-googlesheets.json.age` | Google service account 金鑰原始檔（見下） |
 
 ```bash
-git clone git@github.com:ChenLiZhan/fortress.git ~/fortress
-age -d -o ~/apps/galleon/.env ~/fortress/galleon.env.age
-rm -rf ~/fortress    # 用完即刪，明文不留在 VM 上
+# VM 沒有 fortress 的存取權。在已登入 GitHub 的電腦上：
+gh repo clone ChenLiZhan/fortress && scp fortress/galleon.env.age ubuntu@<VM IP>:
+# 在 VM 上：
+age -d -o ~/apps/galleon/.env ~/galleon.env.age
+rm ~/galleon.env.age
 ```
 
 > `googlesheets.json` 是從 Google Cloud Console 下載的 service account 金鑰原始檔，
